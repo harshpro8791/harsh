@@ -33,8 +33,18 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # The runner already has the Android SDK. We only accept its licenses
+      # (offline, by writing the license files) so Gradle can download
+      # anything extra it needs.
+      - name: Accept Android SDK licenses
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_HOME/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n84831b9409646a918e30573bab4c9c91346d8abd\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" > "$ANDROID_HOME/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties || true
+          ls "$ANDROID_HOME/licenses"
 
       # Uses a Gradle installed by the runner, so the build works even if
       # android/gradle/wrapper/gradle-wrapper.jar was not uploaded to GitHub.
